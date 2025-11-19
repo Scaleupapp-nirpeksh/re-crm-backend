@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Cost Sheet</title>
+  <style>
+    /* RESET & LAYOUT */
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #2d3436; padding: 40px; font-size: 14px; line-height: 1.5; }
+    
+    /* HEADER */
+    .header-table { width: 100%; border-bottom: 2px solid #2d3436; padding-bottom: 15px; margin-bottom: 30px; }
+    .org-name { font-size: 26px; font-weight: 700; color: #2d3436; text-transform: uppercase; letter-spacing: 1px; }
+    .org-address { font-size: 11px; color: #636e72; max-width: 300px; margin-top: 5px; }
+    .meta-data { text-align: right; vertical-align: top; font-size: 12px; color: #636e72; }
+    .meta-data strong { color: #2d3436; }
+
+    /* INFO GRID */
+    .info-grid { width: 100%; margin-bottom: 30px; border-collapse: separate; border-spacing: 15px 0; margin-left: -15px; }
+    .info-box { background: #f1f2f6; padding: 15px; border-radius: 6px; width: 50%; vertical-align: top; }
+    .box-label { font-size: 10px; font-weight: 700; color: #b2bec3; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+    .box-main { font-size: 16px; font-weight: 600; color: #2d3436; }
+    .box-sub { font-size: 12px; color: #636e72; margin-top: 2px; }
+
+    /* FINANCIAL TABLE */
+    .cost-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    .cost-table th { text-align: left; border-bottom: 2px solid #dfe6e9; padding: 12px 10px; font-size: 11px; text-transform: uppercase; color: #636e72; font-weight: 700; }
+    .cost-table td { border-bottom: 1px solid #dfe6e9; padding: 12px 10px; font-size: 14px; }
+    .cost-table tr:last-child td { border-bottom: none; }
+    
+    .text-right { text-align: right; }
+    .bold { font-weight: 700; }
+    .highlight-row { background-color: #f8f9fa; }
+    
+    /* TOTALS SECTION */
+    .total-section { margin-top: 20px; border-top: 2px solid #2d3436; }
+    .grand-total { font-size: 20px; font-weight: 700; background: #2d3436; color: #fff; padding: 15px 10px; }
+
+    /* FOOTER */
+    .terms { margin-top: 50px; font-size: 10px; color: #999; border-top: 1px solid #eee; padding-top: 20px; }
+    .terms ul { padding-left: 15px; margin: 10px 0; }
+    .generated-by { margin-top: 20px; text-align: center; font-size: 9px; color: #b2bec3; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+
+  <table class="header-table">
+    <tr>
+      <td>
+        <div class="org-name">{{organization.name}}</div>
+        <div class="org-address">
+          {{organization.address}}<br>
+          {{organization.contact}}
+        </div>
+      </td>
+      <td class="meta-data">
+        <strong>Quotation #:</strong> {{quotationNumber}}<br>
+        <strong>Date:</strong> {{date}}<br>
+        <strong>Valid Until:</strong> {{validityDate}}
+      </td>
+    </tr>
+  </table>
+
+  <table class="info-grid">
+    <tr>
+      <td class="info-box">
+        <div class="box-label">Prospective Buyer</div>
+        <div class="box-main">{{lead.name}}</div>
+        <div class="box-sub">{{lead.phone}}</div>
+        <div class="box-sub">{{lead.email}}</div>
+      </td>
+      <td class="info-box">
+        <div class="box-label">Property Details</div>
+        <div class="box-main">{{project.name}} - Unit {{unit.number}}</div>
+        <div class="box-sub">{{unit.type}} | {{unit.tower}}</div>
+        <div class="box-sub">Super Built-up Area: {{unit.area}} Sq.ft</div>
+      </td>
+    </tr>
+  </table>
+
+  <h3 style="font-size: 16px; text-transform: uppercase; border-bottom: 1px solid #eee; padding-bottom: 10px;">Commercial Breakdown</h3>
+  
+  <table class="cost-table">
+    <thead>
+      <tr>
+        <th width="70%">Description</th>
+        <th width="30%" class="text-right">Amount (INR)</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td>
+          <span class="bold">Basic Value of Unit</span><br>
+          <span style="font-size: 11px; color: #999;">Rate: {{financials.baseRate}}/sqft on {{unit.area}} sqft</span>
+        </td>
+        <td class="text-right">{{financials.basicCost}}</td>
+      </tr>
+
+      {{#if financials.hasFloorRise}}
+      <tr>
+        <td>Floor Rise Charges</td>
+        <td class="text-right">{{financials.floorRise}}</td>
+      </tr>
+      {{/if}}
+
+      {{#if financials.hasPLC}}
+      <tr>
+        <td>Preferential Location Charges (PLC)</td>
+        <td class="text-right">{{financials.plc}}</td>
+      </tr>
+      {{/if}}
+
+      {{#each financials.attributeCosts}}
+      <tr>
+        <td>{{this.label}}</td>
+        <td class="text-right">{{this.amount}}</td>
+      </tr>
+      {{/each}}
+
+      {{#if financials.carParking}}
+      <tr>
+        <td>Car Parking Charges</td>
+        <td class="text-right">{{financials.carParking}}</td>
+      </tr>
+      {{/if}}
+      
+      {{#if financials.clubMembership}}
+      <tr>
+        <td>Club Membership Charges</td>
+        <td class="text-right">{{financials.clubMembership}}</td>
+      </tr>
+      {{/if}}
+
+      {{#if financials.infraCharges}}
+      <tr>
+        <td>Infrastructure & Support Charges (BESCOM/BWSSB)</td>
+        <td class="text-right">{{financials.infraCharges}}</td>
+      </tr>
+      {{/if}}
+
+      {{#if financials.legalCharges}}
+      <tr>
+        <td>Legal & Documentation Charges</td>
+        <td class="text-right">{{financials.legalCharges}}</td>
+      </tr>
+      {{/if}}
+
+      {{#each financials.manualAdditions}}
+      <tr class="highlight-row">
+        <td>{{this.label}} <span style="font-size:10px; color: #666">(Additional)</span></td>
+        <td class="text-right">{{this.amount}}</td>
+      </tr>
+      {{/each}}
+
+      <tr style="border-top: 2px solid #dfe6e9;">
+        <td class="bold">Sub Total (A)</td>
+        <td class="text-right bold">{{financials.subTotal}}</td>
+      </tr>
+
+      {{#if financials.discountAmount}}
+      <tr style="color: #009432;">
+        <td>Less: Special Discount</td>
+        <td class="text-right">- {{financials.discountAmount}}</td>
+      </tr>
+      <tr>
+        <td class="bold">Taxable Value</td>
+        <td class="text-right bold">{{financials.taxableValue}}</td>
+      </tr>
+      {{/if}}
+
+      <tr>
+        <td>GST ({{financials.gstRate}}%)</td>
+        <td class="text-right">{{financials.gstAmount}}</td>
+      </tr>
+
+    </tbody>
+  </table>
+
+  <table width="100%" style="margin-top: 0;">
+    <tr class="total-section">
+      <td class="grand-total">GRAND TOTAL (All Inclusive)</td>
+      <td class="grand-total text-right">{{financials.grandTotal}}</td>
+    </tr>
+  </table>
+
+  <div class="terms">
+    <strong>Terms & Conditions:</strong>
+    <ul>
+      <li>Cheques/DD to be drawn in favor of <strong>"{{organization.name}} - Master Collection A/C"</strong>.</li>
+      <li>This cost sheet is valid for 7 days from the date of issue. Prices are subject to change thereafter.</li>
+      <li>GST, Stamp Duty, and Registration charges are subject to change as per government norms at the time of registration.</li>
+      <li>Any other statutory charges levied by the government will be borne by the purchaser.</li>
+      <li>This document is indicative and does not constitute a final agreement.</li>
+    </ul>
+  </div>
+
+  <div class="generated-by">
+    Generated digitally by Real Estate OS | ID: {{quotationNumber}}
+  </div>
+
+</body>
+</html>
